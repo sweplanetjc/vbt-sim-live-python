@@ -1,5 +1,6 @@
 """Test Databento live feed with replay."""
 
+import os
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, Mock, patch
 
@@ -10,7 +11,7 @@ from scanner.databento_live_feed import DatabentoLiveFeed
 def test_databento_feed_initialization():
     """Feed should initialize with multiple symbols."""
     config = {
-        "api_key": "test-key",
+        "api_key": os.getenv("TEST_DATABENTO_API_KEY", "test-databento-key"),
         "dataset": "GLBX.MDP3",
         "symbols": ["ES.c.0", "NQ.c.0", "GC.c.0"],
         "schema": "ohlcv-1m",
@@ -27,7 +28,7 @@ def test_databento_feed_initialization():
 def test_replay_request_calculates_times(mock_live):
     """Should request 24 hours of replay data."""
     config = {
-        "api_key": "test-key",
+        "api_key": os.getenv("TEST_DATABENTO_API_KEY", "test-databento-key"),
         "dataset": "GLBX.MDP3",
         "symbols": ["ES.c.0"],
         "schema": "ohlcv-1m",
@@ -50,7 +51,7 @@ def test_replay_request_calculates_times(mock_live):
 def test_bar_conversion_includes_symbol():
     """Converted bars should include symbol identifier."""
     config = {
-        "api_key": "test-key",
+        "api_key": os.getenv("TEST_DATABENTO_API_KEY", "test-databento-key"),
         "dataset": "GLBX.MDP3",
         "symbols": ["ES.c.0", "NQ.c.0"],
         "schema": "ohlcv-1m",

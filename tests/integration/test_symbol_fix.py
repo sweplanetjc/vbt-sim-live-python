@@ -6,7 +6,10 @@ import sys
 # Add project root to path for imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
+from logging_system import get_logger
 from scanner.databento_live_feed import DatabentoLiveFeed
+
+logger = get_logger(__name__)
 
 received_bars = []
 
@@ -75,10 +78,8 @@ def main():
         print("=" * 80)
 
     except Exception as e:
-        print(f"Error: {e}")
-        import traceback
-
-        traceback.print_exc()
+        print(f"Error: {type(e).__name__}: {e}")
+        logger.exception("Symbol fix test failed with exception")
     finally:
         if feed:
             feed.stop()

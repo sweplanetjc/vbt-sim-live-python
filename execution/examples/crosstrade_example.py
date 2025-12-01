@@ -39,8 +39,12 @@ class SimpleExecutor:
             config = json.load(f)
 
         # Step 1: Create CrossTrade client
+        base_url = config.get("crosstrade_url", "https://app.crosstrade.io/v1/api")
+        # Ensure HTTPS is used for security
+        if not base_url.startswith("https://"):
+            raise ValueError("Only HTTPS URLs are allowed for API communication. Please update your config.")
         self.client = CrossTradeClient(
-            base_url=config.get("crosstrade_url", "http://localhost:8080"),
+            base_url=base_url,
             account=config.get("nt8_account", "Sim101"),
         )
 
@@ -229,7 +233,7 @@ def example_3_full_round_trip():
     positions = executor.get_current_positions()
 
     # Simulate: wait for signal to exit (in real system, scanner would detect)
-    input("\nPress Enter when ready to exit position...")
+    input("\nPress Enter when ready to exit position...")  # User just presses Enter to continue
 
     # EXIT
     exit_signal = {
@@ -417,15 +421,16 @@ def main():
     print("  - Sim account configured")
     print("  - execution_config.json in config/ directory")
 
-    choice = input("\nRun which example (1-6, or 'all')? ")
+    choice = input("\nRun which example (1-6, or 'all')? ").strip().lower()
 
-    if choice.lower() == "all":
+    # Validate input - only allow 'all' or valid numeric choices
+    if choice == "all":
         for name, func in examples:
             func()
     elif choice.isdigit() and 1 <= int(choice) <= len(examples):
         examples[int(choice) - 1][1]()
     else:
-        print("Invalid choice")
+        print("Invalid choice. Please enter a number (1-6) or 'all'.")
 
 
 if __name__ == "__main__":

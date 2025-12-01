@@ -1,12 +1,16 @@
 """Quick test script to verify Databento feed is working."""
 
+import logging
 import os
 import sys
 
 # Add project root to path for imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
+from logging_system import get_logger
 from scanner.databento_live_feed import DatabentoLiveFeed
+
+logger = get_logger(__name__)
 
 
 def main():
@@ -58,10 +62,8 @@ def main():
     except KeyboardInterrupt:
         print(f"\n\nTest stopped. Received {minute_bar_count} 1-minute bars total.")
     except Exception as e:
-        print(f"Error: {e}")
-        import traceback
-
-        traceback.print_exc()
+        print(f"Error: {type(e).__name__}: {e}")
+        logger.exception("Test failed with exception")
         raise
 
 

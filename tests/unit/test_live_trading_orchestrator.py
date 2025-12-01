@@ -11,6 +11,8 @@ Tests cover:
 """
 
 import json
+import os
+import secrets
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, Mock, call, patch
@@ -27,7 +29,7 @@ def test_config_path(tmp_path):
     """Create a temporary test config file."""
     config = {
         "databento": {
-            "api_key": "test-key",
+            "api_key": os.getenv("TEST_DATABENTO_API_KEY", "test-databento-key"),
             "dataset": "GLBX.MDP3",
             "symbols": ["ES.c.0", "NQ.c.0", "GC.c.0"],
             "schema": "ohlcv-1m",
@@ -62,9 +64,9 @@ def test_config_path(tmp_path):
             },
         },
         "execution": {
-            "crosstrade_api_key": "test-exec-key",
+            "crosstrade_api_key": os.getenv("TEST_CROSSTRADE_API_KEY", "test-crosstrade-key"),
             "crosstrade_url": "https://test.crosstrade.io/v1/api",
-            "nt8_account": "TEST123",
+            "nt8_account": os.getenv("TEST_NT8_ACCOUNT", "TEST123"),
             "dry_run": True,
         },
         "logging": {"level": "INFO", "log_trades": True, "log_bars": False},
@@ -438,7 +440,7 @@ def test_signal_execution_live_mode(
     # Create config with dry_run=False
     live_config = {
         "databento": {
-            "api_key": "test-key",
+            "api_key": os.getenv("TEST_DATABENTO_API_KEY", "test-databento-key"),
             "dataset": "GLBX.MDP3",
             "symbols": ["ES.c.0"],
             "schema": "ohlcv-1m",
@@ -455,9 +457,9 @@ def test_signal_execution_live_mode(
             }
         },
         "execution": {
-            "crosstrade_api_key": "live-key",
+            "crosstrade_api_key": os.getenv("TEST_CROSSTRADE_API_KEY", "test-crosstrade-key"),
             "crosstrade_url": "https://live.crosstrade.io/v1/api",
-            "nt8_account": "LIVE123",
+            "nt8_account": os.getenv("TEST_NT8_ACCOUNT", "LIVE123"),
             "dry_run": False,  # Live mode
         },
     }
@@ -611,14 +613,15 @@ def test_unknown_symbol_ignored(mock_feed, test_config_path):
 @patch("scanner.live_trading_orchestrator.DatabentoLiveFeed")
 def test_environment_variable_replacement(mock_feed, tmp_path):
     """Test that environment variables are replaced in config."""
-    import os
+    # Generate a random test API key
+    test_api_key = secrets.token_urlsafe(32)
 
     # Set test environment variable
-    os.environ["TEST_API_KEY"] = "my-secret-key"
+    os.environ["TEST_RAND_API_KEY"] = test_api_key
 
     config = {
         "databento": {
-            "api_key": "${TEST_API_KEY}",
+            "api_key": "${TEST_RAND_API_KEY}",
             "dataset": "GLBX.MDP3",
             "symbols": ["ES.c.0"],
             "schema": "ohlcv-1m",
@@ -643,8 +646,8 @@ def test_environment_variable_replacement(mock_feed, tmp_path):
 
     orchestrator = LiveTradingOrchestrator(str(config_file))
 
-    # API key should be replaced
-    assert orchestrator.config["databento"]["api_key"] == "my-secret-key"
+    # API key should be replaced with the test key
+    assert orchestrator.config["databento"]["api_key"] == test_api_key
 
     # Clean up
-    del os.environ["TEST_API_KEY"]
+    del os.environ["TEST_RAND_API_KEY"]

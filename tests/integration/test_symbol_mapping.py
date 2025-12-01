@@ -7,6 +7,9 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 import databento as db
+from logging_system import get_logger
+
+logger = get_logger(__name__)
 
 
 def main():
@@ -59,10 +62,8 @@ def main():
         return 0
 
     except Exception as e:
-        print(f"Error: {e}")
-        import traceback
-
-        traceback.print_exc()
+        print(f"Error: {type(e).__name__}: {e}")
+        logger.exception("Symbol mapping test failed with exception")
         return 1
     finally:
         try:

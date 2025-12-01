@@ -130,20 +130,35 @@ class LiveTradingOrchestrator:
         logger.info("Configuration loaded and validated successfully")
 
     def _replace_env_vars(self) -> None:
-        """Replace ${VAR} placeholders with environment variables."""
+        """Replace ${VAR} placeholders with environment variables safely.
+
+        Uses recursive traversal to safely replace environment variable references
+        without risking JSON injection attacks that could occur with string replacement.
+        """
         import re
 
-        config_str = json.dumps(self.config)
-        pattern = r"\$\{([^}]+)\}"
-        matches = re.findall(pattern, config_str)
+        def replace_vars(obj):
+            """Recursively replace env vars in config objects."""
+            if isinstance(obj, dict):
+                return {k: replace_vars(v) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [replace_vars(item) for item in obj]
+            elif isinstance(obj, str):
+                # Safe regex pattern that validates variable names
+                pattern = r"\$\{([A-Z_][A-Z0-9_]*)\}"
 
-        for var in matches:
-            value = os.getenv(var, "")
-            if not value:
-                logger.warning(f"Environment variable {var} not set")
-            config_str = config_str.replace(f"${{{var}}}", value)
+                def replacer(match):
+                    var = match.group(1)
+                    value = os.getenv(var)
+                    if value is None:
+                        logger.warning(f"Environment variable {var} not set, using empty string")
+                        return ""
+                    return value
 
-        self.config = json.loads(config_str)
+                return re.sub(pattern, replacer, obj)
+            return obj
+
+        self.config = replace_vars(self.config)
 
     def _validate_strategy_symbols(self) -> None:
         """Validate that all strategy symbols are in databento config.

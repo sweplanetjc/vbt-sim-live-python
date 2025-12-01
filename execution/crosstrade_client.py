@@ -94,7 +94,9 @@ class CrossTradeClient:
 
         logger.info("CrossTrade client initialized")
         logger.info(f"Base URL: {self.base_url}")
-        logger.info(f"Default account: {self.account}")
+        # Don't log account information in logs
+        if self.account:
+            logger.debug(f"Default account: {self.account[-4:] if len(self.account) > 4 else '****'}")
 
     def _request(self, method: str, endpoint: str, **kwargs) -> requests.Response:
         """Make HTTP request with rate limiting and error handling.
@@ -147,8 +149,10 @@ class CrossTradeClient:
             elif response.status_code == 404:
                 raise AccountNotFoundError(f"Resource not found: {endpoint}")
             elif response.status_code >= 400:
+                # Log full response at DEBUG level, return generic error message
+                logger.debug(f"API error response: {response.text}")
                 raise CrossTradeError(
-                    f"API error {response.status_code}: {response.text}"
+                    f"API error {response.status_code}. Check logs for details."
                 )
 
             return response

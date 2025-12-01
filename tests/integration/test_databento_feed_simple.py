@@ -51,7 +51,7 @@ def main():
     print("=" * 80)
     print("DATABENTO LIVE FEED TEST")
     print("=" * 80)
-    print(f"API Key: {api_key[:8]}...{api_key[-4:]}")
+    print("API Key: [configured]")
     print(f"Testing with last 96 hours (4 days) of ES.c.0 trading data")
     print("=" * 80)
     print()
